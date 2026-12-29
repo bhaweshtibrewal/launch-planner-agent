@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Launch Planner Agent"
+abstract: "Launch Planner Agent: an open-source AI crew member for Claude Code and any agent that reads AGENTS.md. Job title: Launch Planner. It turns a launch date into a dated plan across owned channels, communities, launch sites, directories and review sites, with rules, draft copy and a launch day run of show. Apache-2.0."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/launch-planner-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "Launch Planner AI agent"
+  - "product launch plan"
+  - "launch checklist"
+  - "launch directories"
+  - "launch planner agent skill"
+  - "Claude Code skill"
+  - "AI crew member"
+  - "open-source AI agent"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"

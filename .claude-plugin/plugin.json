@@ -1,0 +1,16 @@
+{
+  "name": "launch-planner-agent",
+  "description": "Plans a software launch as a dated ladder across your own channels, communities, launch sites, directories and review sites, with each site's rules, timing, draft posts and tracking links. Use it to plan a Product Hunt or Show HN launch, pick launch directories, write launch posts, run the launch day hour by hour or plan the follow-up after a launch spike.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/launch-planner-agent",
+  "repository": "https://github.com/bhaweshtibrewal/launch-planner-agent",
+  "license": "Apache-2.0",
+  "keywords": [
+    "growth",
+    "agent skill",
+    "xtarvrse"
+  ]
+}
