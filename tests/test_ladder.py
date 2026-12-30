@@ -45,7 +45,7 @@ def test_skip_and_tracking_tags():
 def test_main_writes_csv_and_rejects_bad_date():
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "plan.csv"
-        assert L.main(["2027-03-09", "--csv", str(out)]) == 0
+        assert L.main(["2027-03-09", "--today", "2027-01-04", "--csv", str(out)]) == 0
         assert len(list(csv.DictReader(open(out, encoding="utf-8")))) > 10
     assert L.main(["next tuesday"]) == 2
 
@@ -74,3 +74,71 @@ def test_readout_has_no_tracking_tag_and_owned_channels_come_first():
     assert readout["tracking"] == ""
     day0 = [r["rung"] for r in rows if r["date"] == "2027-03-09"]
     assert day0[0] == "owned"
+
+
+TODAY = dt.date(2027, 3, 1)
+
+
+def short(days, **kw):
+    notes = []
+    kind = kw.pop("kind", "saas")
+    rows = L.plan(TODAY + dt.timedelta(days=days), kind, "UTC", [], today=TODAY, notes=notes, **kw)
+    return rows, notes
+
+
+def test_no_row_is_ever_in_the_past():
+    for days in range(0, 40):
+        for kind in ("saas", "devtool", "consumer", "ai"):
+            for solo in (False, True):
+                rows, notes = short(days, kind=kind, solo=solo)
+                assert min(r["date"] for r in rows) >= TODAY.isoformat(), (days, kind)
+                assert {"Launch kit", "Email list", "Product Hunt"} <= {r["place"] for r in rows}, (days, kind)
+                assert any("squeezed" in n for n in notes) == (days < 21), (days, notes)
+
+
+def test_squeezed_preparation_keeps_its_order():
+    for days in (14, 5, 1, 0):
+        rows, _ = short(days)
+        day = {r["place"]: r["date"] for r in rows}
+        launch = (TODAY + dt.timedelta(days=days)).isoformat()
+        assert TODAY.isoformat() == day["Launch kit"] <= day["Accounts"] <= launch
+    assert "BetaList" not in {r["place"] for r in short(5)[0]}
+
+
+def test_solo_has_fewer_places_one_owner_and_one_public_post_a_day():
+    for days in range(0, 30):
+        for kind in ("saas", "devtool", "consumer", "ai"):
+            solo, _ = short(days, kind=kind, solo=True)
+            team, _ = short(days, kind=kind)
+            assert len(solo) < len(team)
+            assert {r["owner"] for r in solo} == {"you"}
+            public = [r["date"] for r in solo if r["rung"] in ("communities", "launch-sites", "directories", "trust")
+                      and r["place"] != "Communities"]
+            assert len(public) == len(set(public)), (days, kind, public)
+
+
+def test_no_budget_leaves_out_paid_places_and_says_so():
+    rows, notes = short(30, no_budget=True)
+    assert not [r for r in rows if r["cost"] == "paid"]
+    assert any(n.startswith("Left out because they charge: BetaList") for n in notes), notes
+    assert "paid" in {r["cost"] for r in short(30)[0]}
+
+
+def test_past_launch_becomes_a_follow_up():
+    rows, notes = short(-5)
+    assert rows and min(r["date"] for r in rows) >= TODAY.isoformat()
+    assert "5 days ago" in notes[0]
+
+
+def test_main_takes_days_and_refuses_both_or_neither():
+    with tempfile.TemporaryDirectory() as tmp:
+        md = pathlib.Path(tmp) / "plan.md"
+        assert L.main(["--days", "14", "--solo", "--no-budget", "--today", "2027-03-01", "--md", str(md)]) == 0
+        text = md.read_text(encoding="utf-8")
+        assert "launch day 2027-03-15" in text and "| Cost | Owner |" in text and "squeezed" in text
+        crew = pathlib.Path(tmp) / "launch-planner-agent.md"
+        crew.write_text("launch_team: team\n", encoding="utf-8")
+        assert L.main(["--days", "14", "--solo", "--today", "2027-03-01", "--md", str(md), "--profile", str(pathlib.Path(tmp) / "profile.md")]) == 0
+        assert "| you |" in md.read_text(encoding="utf-8")
+    assert L.main([]) == 2 and L.main(["2027-03-09", "--days", "3"]) == 2 and L.main(["--days", "-1"]) == 2
+    assert L.main(["2020-01-01", "--today", "2027-03-01"]) == 2

@@ -16,7 +16,7 @@ Company A makes a command line tool that checks cloud config files for mistakes.
 
 | Date | Rung | Place | Note |
 |---|---|---|---|
-| 27 Feb | communities | Communities | Two weeks of help in two forums, no links |
+| 27 Feb | communities | Communities | Ten days of help in two forums where both people already had accounts, no links |
 | 9 Mar | owned | Email list | 900 waitlist emails go out at 08:00 |
 | 9 Mar | communities | Hacker News | Show HN at 15:00 Berlin, both people on |
 | 10 Mar | launch-sites | Product Hunt | Moved from Tuesday so it does not share the Hacker News day |

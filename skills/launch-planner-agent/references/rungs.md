@@ -21,6 +21,15 @@ leaves a gap the others cannot fill.
 - Directories after launch, once you have screenshots, a stable one-liner and some proof.
 - Review sites last, once real customers exist. A profile with no reviews can look worse than no profile.
 
+## One person, little time, no money
+
+- Owned channels, one community you already take part in, one launch site and two directories are a full launch.
+- One public place a day after launch day. Answering well beats being everywhere.
+- Free, as checked in December 2026: Hacker News, Reddit, Indie Hackers, Product Hunt, AlternativeTo and SaaSHub. Free with
+  paid extras: Peerlist, DevHunt, Fazier and MicroLaunch. Paid: BetaList, and Uneed unless its free queue is open again.
+  Prices change, so look at the page before you plan a day around it.
+- `scripts/ladder.py --days 14 --solo --no-budget` writes this plan.
+
 ## Pick by product type
 
 - Developer tools: Hacker News, DevHunt, StackShare and the code host matter most.

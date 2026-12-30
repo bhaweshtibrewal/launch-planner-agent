@@ -9,11 +9,18 @@ Examples:
     python3 ladder.py 2027-03-09 --kind devtool --tz Europe/Berlin --md plan.md --csv plan.csv
     python3 ladder.py 2027-03-09 --skip "BetaList" --skip "X"
     python3 ladder.py 2027-03-09 --same-day     # allow Hacker News and Product Hunt on one day
+    python3 ladder.py --days 14 --solo --no-budget     # two weeks left, one person, no money
+    python3 ladder.py --days 5 --solo
 
 Hacker News goes on the launch day. Product Hunt goes on the first Tuesday to Thursday on or after it, and moves to
 the next Tuesday to Thursday if that would be the Hacker News day, so one team is never answering both at once.
 
 --kind adds or drops places: saas (default), devtool, consumer, ai.
+--days N counts the launch day from today, in place of a date.
+--solo plans for one person: fewer places, never two public posts on one day after launch day, every row yours.
+--no-budget leaves out the places that charge. Each row says free or paid, as last checked in December 2026.
+Preparation starts 21 days before launch. With fewer days left it is squeezed into them, and the plan says so. No row
+is ever dated before today.
 Every row is for a person to do on the product's own accounts. Check each site's current rules and any fees first.
 """
 from __future__ import annotations
@@ -74,6 +81,21 @@ PLACES = [
 ]
 
 
+FREE, MIXED, PAID = "free", "free, paid extras", "paid"
+# What a listing costs, checked December 2026. Prices change: a person checks the page before the day. Not listed: free.
+COST = {
+    "BetaList": PAID,  # every submission is paid
+    "Uneed": PAID,  # the free queue is reported closed to new products
+    "App stores": PAID,  # the store developer accounts have a fee
+    "Peerlist": MIXED, "DevHunt": MIXED, "Fazier": MIXED, "MicroLaunch": MIXED, "AI tool directories": MIXED,
+    "G2": MIXED, "Capterra": MIXED, "Trustpilot": MIXED, "Crunchbase": MIXED,
+}
+# One person can do these well. Reddit stands in for Hacker News when the product is for consumers.
+SOLO = {"Launch kit", "Accounts", "Email list", "Changelog", "Communities", "Hacker News", "Product Hunt",
+        "Indie Hackers", "AlternativeTo", "SaaSHub", "App stores", "Readout"}
+QUEUE_DAYS = 14  # BetaList needs this long to be worth it
+
+
 RUNG_ORDER = ["prep", "owned", "communities", "launch-sites", "directories", "trust", "review"]
 NO_TAG = {"review", "prep"}
 
@@ -86,45 +108,92 @@ def product_hunt_day(launch: dt.date) -> dt.date:
     return d
 
 
-def plan(launch: dt.date, kind: str, tz: str, skip: list[str], same_day: bool = False) -> list[dict]:
+def squeeze(offset: int, left: int) -> int:
+    """A preparation day that fits the days left: the 21-day run-up keeps its order and never starts before today."""
+    first = min(o for _, _, o, *_ in PLACES if o is not None)
+    return offset if offset >= 0 or left >= -first else -(-offset * left // -first)
+
+
+def plan(launch: dt.date, kind: str, tz: str, skip: list[str], same_day: bool = False, today: dt.date | None = None,
+         solo: bool = False, no_budget: bool = False, notes: list[str] | None = None) -> list[dict]:
     zone = ZoneInfo(tz)
+    notes = [] if notes is None else notes
     ph = product_hunt_day(launch)
     if ph == launch and not same_day:  # Hacker News is on the launch day: keep the two apart
         ph = product_hunt_day(launch + dt.timedelta(days=1))
     ph_start = dt.datetime.combine(ph, dt.time(0, 1), ZoneInfo("America/Los_Angeles")).astimezone(zone)
     skipped = {s.lower() for s in skip}
-    rows = []
+    left = (launch - today).days if today else 10 ** 6
+    if left < 0:
+        notes.append(f"The launch day was {-left} days ago. Only the rows from today on are listed: use them as the follow-up.")
+    elif left < 21:
+        notes.append(f"{left} days left, not the usual 21: the preparation is squeezed into them. Move the launch if the kit is not ready.")
+    rows, costly = [], []
+    solo_places = SOLO | ({"Reddit"} if kind == "consumer" else set())
     for rung, place, offset, action, note, kinds in PLACES:
-        if kinds is not None and kind not in kinds:
+        if (kinds is not None and kind not in kinds) or place.lower() in skipped or (solo and place not in solo_places):
             continue
-        if place.lower() in skipped:
+        cost = "" if rung in NO_TAG and place != "BetaList" else COST.get(place, FREE)
+        if no_budget and cost == PAID:
+            costly.append(place)
+            continue
+        if place == "BetaList" and 0 <= left < QUEUE_DAYS:
+            notes.append("BetaList is left out: too few days for its pre-launch page to help.")
             continue
         if offset is None:
             day, when = ph_start.date(), ph_start.strftime("%Y-%m-%dT%H:%M") + f" ({tz})"
         else:
+            if 0 <= left < 21 and place == "Communities":
+                offset = max(offset, -left) if left >= 14 else -left  # few days: start helping there today
+            elif left >= 0:
+                offset = squeeze(offset, left)
             day = launch + dt.timedelta(days=offset)
             when = day.isoformat()
+        if today and day < today:
+            continue
         slug = "".join(c for c in place.lower() if c.isalnum())
         rows.append({"date": day.isoformat(), "when": when, "rung": rung, "place": place, "action": action,
-                     "note": note, "tracking": "" if rung in NO_TAG else f"utm_source={slug}&utm_medium=launch", "owner": "person", "status": "todo"})
+                     "note": note, "cost": cost, "tracking": "" if rung in NO_TAG else f"utm_source={slug}&utm_medium=launch",
+                     "owner": "you" if solo else "person", "status": "todo"})
+    if costly:
+        notes.append("Left out because they charge: " + ", ".join(costly) + ".")
+    if solo:
+        one_a_day(rows, launch)
+    if 0 <= left < 14 and any(r["place"] in ("Reddit", "Indie Hackers", "Hacker News") for r in rows):
+        notes.append("Under two weeks: post only in a community where you already take part. Skip the others.")
     rows.sort(key=lambda r: (r["date"], RUNG_ORDER.index(r["rung"])))
     return rows
 
 
-def to_markdown(rows: list[dict], launch: dt.date, kind: str) -> str:
+def one_a_day(rows: list[dict], launch: dt.date) -> None:
+    """One person answers one place a day: after the launch day, a public row on a taken day moves to the next free one."""
+    public = [r for r in rows if r["rung"] in ("communities", "launch-sites", "directories", "trust")]
+    fixed = {r["date"] for r in public if r["place"] in ("Hacker News", "Product Hunt")} | {launch.isoformat()}
+    for r in sorted(public, key=lambda r: r["date"]):
+        if r["place"] in ("Hacker News", "Product Hunt") or r["date"] < launch.isoformat():
+            continue
+        day = dt.date.fromisoformat(r["date"])
+        while day.isoformat() in fixed:
+            day += dt.timedelta(days=1)
+        r["date"] = r["when"] = day.isoformat()
+        fixed.add(r["date"])
+
+
+def to_markdown(rows: list[dict], launch: dt.date, kind: str, notes: list[str] | None = None) -> str:
     out = [f"# Launch ladder ({kind}), launch day {launch.isoformat()}", "",
-           "Every row is done by a person on the product's own accounts. Read each place's rules first.", "",
-           "| Date | Rung | Place | Action | Note | Tracking tag |", "|---|---|---|---|---|---|"]
+           "Every row is done by a person on the product's own accounts. Read each place's rules and its price first.", "",
+           *(x for n in notes or [] for x in (f"- {n}",)), *([""] if notes else []),
+           "| Date | Rung | Place | Action | Note | Cost | Owner | Tracking tag |", "|---|---|---|---|---|---|---|---|"]
     for r in rows:
         when = r["when"] if r["when"] != r["date"] else r["date"]
         tag = f"`{r['tracking']}`" if r["tracking"] else "none"
-        out.append(f"| {when} | {r['rung']} | {r['place']} | {r['action']} | {r['note']} | {tag} |")
+        out.append(f"| {when} | {r['rung']} | {r['place']} | {r['action']} | {r['note']} | {r['cost'] or 'free'} | {r['owner']} | {tag} |")
     return "\n".join(out) + "\n"
 
 
 # Self-setup: project facts from .crew/ (a flag you type wins, then the saved key, then the built-in default).
 CREW_SLUG = "launch-planner-agent"
-CREW_KEYS = {'timezone': ('--tz', None), 'product_kind': ('--kind', None)}
+CREW_KEYS = {'timezone': ('--tz', None), 'product_kind': ('--kind', None), 'launch_team': ('--team', None), 'launch_budget': ('--budget', None)}
 
 
 def _read_crew_keys(path):
@@ -167,14 +236,20 @@ def _with_crew_profile(argv):
             continue
         if any(x == flag or x.startswith(flag + "=") for x in rest):
             continue
-        rest += [flag, keys[key]]
+        rest[:0] = [flag, keys[key]]  # in front, so a flag you type comes later and wins
     return rest
 
 
 def main(argv=None) -> int:
     argv = _with_crew_profile(sys.argv[1:] if argv is None else list(argv))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("launch", help="launch day, YYYY-MM-DD")
+    ap.add_argument("launch", nargs="?", help="launch day, YYYY-MM-DD")
+    ap.add_argument("--days", type=int, help="days left until the launch, in place of a date (for example 14 or 5)")
+    ap.add_argument("--today", help="the day the plan is made, YYYY-MM-DD (default: today)")
+    ap.add_argument("--team", choices=["solo", "team"], default="team", help="solo: one person, fewer places")
+    ap.add_argument("--solo", dest="team", action="store_const", const="solo", help="the same as --team solo")
+    ap.add_argument("--budget", choices=["none", "some"], default="some", help="none: leave out the places that charge")
+    ap.add_argument("--no-budget", dest="budget", action="store_const", const="none", help="the same as --budget none")
     ap.add_argument("--kind", choices=["saas", "devtool", "consumer", "ai"], default="saas")
     ap.add_argument("--tz", default="UTC", help="your time zone, for example Asia/Kolkata (default UTC)")
     ap.add_argument("--skip", action="append", default=[], help="a place to leave out (repeatable)")
@@ -183,7 +258,12 @@ def main(argv=None) -> int:
     ap.add_argument("--csv", help="write the plan as CSV here (import into any sheet)")
     a = ap.parse_args(argv)
     try:
-        launch = dt.date.fromisoformat(a.launch)
+        today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(ZoneInfo(a.tz)).date()
+        if (a.launch is None) == (a.days is None):
+            raise ValueError("give the launch day or --days, one of the two")
+        if a.days is not None and a.days < 0:
+            raise ValueError("--days cannot be negative")
+        launch = dt.date.fromisoformat(a.launch) if a.launch else today + dt.timedelta(days=a.days)
         ZoneInfo(a.tz)
         ZoneInfo("America/Los_Angeles")
     except ZoneInfoNotFoundError:
@@ -192,8 +272,14 @@ def main(argv=None) -> int:
     except Exception as err:
         print(f"bad input: {err}", file=sys.stderr)
         return 2
-    rows = plan(launch, a.kind, a.tz, a.skip, a.same_day)
-    text = to_markdown(rows, launch, a.kind)
+    notes: list[str] = []
+    rows = plan(launch, a.kind, a.tz, a.skip, a.same_day, today, a.team == "solo", a.budget == "none", notes)
+    if not rows:
+        print("nothing left to plan: every row of this launch is in the past", file=sys.stderr)
+        return 2
+    for n in notes:
+        print("note: " + n, file=sys.stderr)
+    text = to_markdown(rows, launch, a.kind, notes)
     if a.md:
         with open(a.md, "w", encoding="utf-8") as fh:
             fh.write(text)

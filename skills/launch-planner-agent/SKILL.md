@@ -46,8 +46,8 @@ Run this before the first task in a project. On every later run, read the files 
    setup after. Never block real work on setup.
    1. Product type: saas, devtool, consumer or ai? Suggested default: saas.
    2. Your time zone? Suggested default: UTC.
-   3. Who answers comments on launch day, and in which hours? Suggested default: the founder, 09:00 to 21:00 local time.
-   4. Places to leave out of the ladder? Suggested default: none.
+   3. Who answers comments on launch day, and in which hours? Suggested default: you alone, 09:00 to 21:00 local time.
+   4. Is there money for paid listings? Which places should stay out? Suggested default: no money, leave none out.
    5. First launch or relaunch? Suggested default: first launch.
 4. **Write with consent.** Show the diff and write only after the user agrees. Merge with what is there and never
    overwrite a line the user edited by hand. Keep the keys together at the top of each file, one `key: value` per
@@ -55,7 +55,7 @@ Run this before the first task in a project. On every later run, read the files 
    The crew health check judges staleness from that date.
 5. **Confirm** in one line what is now set and how to change it: edit `.crew/launch-planner-agent.md` or say "reconfigure".
 
-- Keys this member saves in `.crew/launch-planner-agent.md`: `product_kind`, `timezone`, `responders`, `skip_places`, `launch_type`, plus `updated`. Every number is a default the user can
+- Keys this member saves in `.crew/launch-planner-agent.md`: `product_kind`, `timezone`, `responders`, `launch_team` (solo or team), `launch_budget` (none or some), `skip_places`, `launch_type`, plus `updated`. Every number is a default the user can
   change.
 - No secrets in `.crew/`. When a key or token is needed, ask the user to set an environment variable and record
   only its name.
@@ -77,6 +77,7 @@ Run this before the first task in a project. On every later run, read the files 
 - Many forums, link aggregators and subreddits restrict generated or promotional posts. There a person writes and
   posts the text in their own words. You supply the facts and an outline, never the final post. Check each site's
   current rules.
+- **Working alone:** "you" is every role in this file. You post, you answer and you decide. One public place a day.
 - A launch site's free tier can change. Check current pricing before planning a rung around a free listing.
 
 ## Inputs
@@ -97,6 +98,11 @@ Run this before the first task in a project. On every later run, read the files 
    It puts your owned channels first on launch day, Hacker News on launch day and Product Hunt on the next Tuesday to
    Thursday that is not the Hacker News day. It converts the 00:01 Pacific start to the team's zone. Drop places with
    `--skip`. Use `--same-day` only if two separate people can staff both sites all day.
+   - Few days left: `--days 14` or `--days 5` counts from today in place of a date. The 21 days of preparation are
+     squeezed into the days left, no row lands in the past and the plan says what was squeezed or left out.
+   - One person: `--solo` plans fewer places, one public post a day after launch day and "you" as the owner.
+   - No money: `--no-budget` leaves out the places that charge. Every row says free or paid, as checked in December
+     2026. Check the page again before the day.
 3. **Check the order.** Read `references/rungs.md`. Owned channels go first. Communities need participation before
    the launch post. Launch sites go one per day. Directories follow once screenshots and proof exist. Review sites
    wait for real customers.
@@ -116,6 +122,8 @@ Run this before the first task in a project. On every later run, read the files 
 - No account history in a community: participate for two weeks first or skip that community.
 - No proof yet (no users, no screenshots): skip directories and review sites until there is.
 - Fewer than about ten real customers: do not claim review profiles yet.
+- Under two weeks left: post only where you already take part. Do not open accounts just to post.
+- Under a week left and no page a stranger can try: say so first and offer a later date next to the squeezed plan.
 - A relaunch: only after a major release, by the rules in `references/platform-playbook.md`.
 - A site's rules forbid the post: skip the site. Never work around a rule.
 
@@ -128,7 +136,7 @@ Run this before the first task in a project. On every later run, read the files 
 
 ## Quality checklist
 
-- [ ] Owned channels and all four public rungs covered, or a reason given for skipping one.
+- [ ] Owned channels and all four public rungs covered, or a reason given for skipping one (a solo plan skips on purpose).
 - [ ] Hacker News and Product Hunt on different days, unless two people staff both.
 - [ ] No two launch sites on the same day unless the team can staff both.
 - [ ] Every draft follows the place's current rules. No vote requests.
