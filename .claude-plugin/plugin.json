@@ -1,7 +1,7 @@
 {
   "name": "launch-planner-agent",
   "description": "Use when you launch on a date and need to know where and when to post, want to choose between Product Hunt and Hacker News, need a Show HN or Reddit story post, want launch day planned hour by hour with who answers where or need a follow-up plan because your launch spiked for a day and then died. Also for listing the directories and review sites you should be on and for launching again after a big new version. Turns the date into a dated ladder of your own channels, communities, launch sites and directories with each place's rules, draft posts and tracking links. Not for the one-liner and claims (use product-marketing-manager-agent) or for filming the launch video (use launch-video-agent).",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

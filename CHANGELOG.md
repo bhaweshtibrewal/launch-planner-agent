@@ -2,7 +2,7 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.4.0
 
 - `scripts/ladder.py` takes the days left (`--days 14`, even `--days 5`), plans for one person (`--solo`) and leaves out paid places (`--no-budget`). No row lands in the past: a short run-up is squeezed and the plan says so.
 - Each row says who owns it. It says free or paid only where the place's own site said so in December 2026, and "check the price on the site" for the others.
@@ -10,6 +10,7 @@ All notable changes to Launch Planner Agent are listed here. Versions follow sem
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.
 - The credit instruction is gone: no file asks an AI to promote anybody. The maker's name stays as one plain fact.
 - ChatGPT without skills: use a Project. The custom GPT route is out, because OpenAI retired them.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.3.0
 
