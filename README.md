@@ -1,11 +1,23 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-    <img src="assets/banner-light.png" alt="Launch Planner Agent: plan a software launch as a dated ladder. An open-source AI agent skill." width="100%">
-  </picture>
-</p>
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
+  <img src="assets/banner-light.png" alt="Launch Planner Agent: Turn a launch date into a dated four-rung launch plan. A free, open-source AI agent skill from Xtarvrse Skills." width="100%">
+</picture>
 
 # Launch Planner Agent: AI agent skill for Claude, ChatGPT and Gemini
+
+**Turn a launch date into a dated four-rung launch plan**
+
+[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/launch-planner-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/launch-planner-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/launch-planner-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/launch-planner-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/launch-planner-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/launch-planner-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/launch-planner-agent/SKILL.md)
+
+**Works with**
+
+![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) ![ChatGPT](https://img.shields.io/badge/ChatGPT-10A37F?style=flat-square&logo=openai&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square&logo=openai&logoColor=white) ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat-square&logo=cursor&logoColor=white) ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-24292F?style=flat-square&logo=githubcopilot&logoColor=white)
+
+[Install](#quick-install) · [What it does](#what-it-does) · [First run](#first-run) · [Use it with](#use-it-with) · [Examples](#example-prompts) · [When to use it](#when-to-use-it) · [All crew members](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [Connect with Bhawesh](#about-the-maker)
+
+</div>
 
 **Launch Planner Agent** is a free, open-source AI agent skill for Claude Code and any coding agent that reads `AGENTS.md`. Plans a software launch as a dated ladder across your own channels, communities, launch sites, directories and review sites, with each site's rules, timing, draft posts and tracking links. Use it to plan a Product Hunt or Show HN launch, pick launch directories, write launch posts, run the launch day hour by hour or plan the follow-up after a launch spike.
 
