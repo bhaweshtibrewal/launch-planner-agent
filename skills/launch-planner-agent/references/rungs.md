@@ -25,9 +25,10 @@ leaves a gap the others cannot fill.
 
 - Owned channels, one community you already take part in, one launch site and two directories are a full launch.
 - One public place a day after launch day. Answering well beats being everywhere.
-- Free, as checked in December 2026: Hacker News, Reddit, Indie Hackers, Product Hunt, AlternativeTo and SaaSHub. Free with
-  paid extras: Peerlist, DevHunt, Fazier and MicroLaunch. Paid: BetaList, and Uneed unless its free queue is open again.
-  Prices change, so look at the page before you plan a day around it.
+- What the places' own sites said in December 2026. Free: Product Hunt and SaaSHub. Free with paid extras: Uneed (its free
+  line takes weeks), DevHunt (the listing is free, a launch week is paid), Fazier (free with a badge and a link back), G2
+  and Trustpilot. Paid: BetaList, and the developer accounts of the app stores.
+- Every other place: check the price on the site. Prices change, so look at the page before you plan a day around it.
 - `scripts/ladder.py --days 14 --solo --no-budget` writes this plan.
 
 ## Pick by product type

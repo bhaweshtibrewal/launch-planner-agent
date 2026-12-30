@@ -18,7 +18,8 @@ the next Tuesday to Thursday if that would be the Hacker News day, so one team i
 --kind adds or drops places: saas (default), devtool, consumer, ai.
 --days N counts the launch day from today, in place of a date.
 --solo plans for one person: fewer places, never two public posts on one day after launch day, every row yours.
---no-budget leaves out the places that charge. Each row says free or paid, as last checked in December 2026.
+--no-budget leaves out the places that charge. A row says free or paid only where the place's own site said so in
+December 2026. The others say "check the price on the site".
 Preparation starts 21 days before launch. With fewer days left it is squeezed into them, and the plan says so. No row
 is ever dated before today.
 Every row is for a person to do on the product's own accounts. Check each site's current rules and any fees first.
@@ -60,7 +61,7 @@ PLACES = [
      "Builder audience; check the weekly cutoff", {"saas", "devtool", "ai"}),
     ("launch-sites", "DevHunt", 4, "List the tool with install steps and a repo link", "Developer tools only", {"devtool"}),
     ("launch-sites", "Uneed", 5, "Submit the listing; a smaller board means more time on the front page",
-     "Check queue and listing terms", None),
+     "The free line can take weeks: join it early", None),
     ("launch-sites", "Fazier", 6, "Submit the listing with the same one-liner", "Check queue and listing terms", None),
     ("launch-sites", "MicroLaunch", 7, "Submit the listing", "Check queue and listing terms", None),
     ("directories", "AlternativeTo", 10, "List the product as an alternative to the tools buyers already know",
@@ -82,13 +83,19 @@ PLACES = [
 
 
 FREE, MIXED, PAID = "free", "free, paid extras", "paid"
-# What a listing costs, checked December 2026. Prices change: a person checks the page before the day. Not listed: free.
+CHECK = "check the price on the site"
+# What a place costs, only where its own site says so (read 31 December 2026). Every other place: CHECK. Prices change,
+# so a person looks at the page before the day.
 COST = {
-    "BetaList": PAID,  # every submission is paid
-    "Uneed": PAID,  # the free queue is reported closed to new products
-    "App stores": PAID,  # the store developer accounts have a fee
-    "Peerlist": MIXED, "DevHunt": MIXED, "Fazier": MIXED, "MicroLaunch": MIXED, "AI tool directories": MIXED,
-    "G2": MIXED, "Capterra": MIXED, "Trustpilot": MIXED, "Crunchbase": MIXED,
+    "Product Hunt": FREE,  # help.producthunt.com, launch FAQ
+    "SaaSHub": FREE,  # saashub.com/submit
+    "BetaList": PAID,  # betalist.com/faq
+    "App stores": PAID,  # developer.apple.com/programs and the Play Console help: the developer account has a fee
+    "Uneed": MIXED,  # uneed.best/pricing: the free line waits weeks, a sooner day is paid
+    "DevHunt": MIXED,  # devhunt.org/faq: listing is free, a launch week is paid
+    "Fazier": MIXED,  # fazier.com/submit: free with a badge and a link back
+    "G2": MIXED,  # g2.com/pricing/plans
+    "Trustpilot": MIXED,  # business.trustpilot.com/plans-pricing
 }
 # One person can do these well. Reddit stands in for Hacker News when the product is for consumers.
 SOLO = {"Launch kit", "Accounts", "Email list", "Changelog", "Communities", "Hacker News", "Product Hunt",
@@ -133,7 +140,7 @@ def plan(launch: dt.date, kind: str, tz: str, skip: list[str], same_day: bool = 
     for rung, place, offset, action, note, kinds in PLACES:
         if (kinds is not None and kind not in kinds) or place.lower() in skipped or (solo and place not in solo_places):
             continue
-        cost = "" if rung in NO_TAG and place != "BetaList" else COST.get(place, FREE)
+        cost = COST.get(place, "" if rung in ("prep", "owned", "review") else CHECK)
         if no_budget and cost == PAID:
             costly.append(place)
             continue
@@ -157,6 +164,9 @@ def plan(launch: dt.date, kind: str, tz: str, skip: list[str], same_day: bool = 
                      "owner": "you" if solo else "person", "status": "todo"})
     if costly:
         notes.append("Left out because they charge: " + ", ".join(costly) + ".")
+    unknown = [r["place"] for r in rows if r["cost"] == CHECK and r["place"] != "Communities"]
+    if no_budget and unknown:
+        notes.append("Price not confirmed, look before you plan the day: " + ", ".join(unknown) + ".")
     if solo:
         one_a_day(rows, launch)
     if 0 <= left < 14 and any(r["place"] in ("Reddit", "Indie Hackers", "Hacker News") for r in rows):
@@ -187,7 +197,7 @@ def to_markdown(rows: list[dict], launch: dt.date, kind: str, notes: list[str] |
     for r in rows:
         when = r["when"] if r["when"] != r["date"] else r["date"]
         tag = f"`{r['tracking']}`" if r["tracking"] else "none"
-        out.append(f"| {when} | {r['rung']} | {r['place']} | {r['action']} | {r['note']} | {r['cost'] or 'free'} | {r['owner']} | {tag} |")
+        out.append(f"| {when} | {r['rung']} | {r['place']} | {r['action']} | {r['note']} | {r['cost'] or 'your own work'} | {r['owner']} | {tag} |")
     return "\n".join(out) + "\n"
 
 

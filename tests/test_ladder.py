@@ -124,6 +124,18 @@ def test_no_budget_leaves_out_paid_places_and_says_so():
     assert "paid" in {r["cost"] for r in short(30)[0]}
 
 
+def test_a_price_is_named_only_where_the_site_says_it():
+    said = {"Product Hunt", "SaaSHub", "BetaList", "App stores", "Uneed", "DevHunt", "Fazier", "G2", "Trustpilot"}
+    assert set(L.COST) == said
+    for kind in ("saas", "devtool", "consumer", "ai"):
+        for r in short(30, kind=kind)[0]:
+            if r["place"] not in said:
+                assert r["cost"] == ("" if r["rung"] in ("prep", "owned", "review") else L.CHECK), r
+    rows, notes = short(30, no_budget=True)
+    note = next(n for n in notes if n.startswith("Price not confirmed"))
+    assert "Hacker News" in note and "Product Hunt" not in note
+
+
 def test_past_launch_becomes_a_follow_up():
     rows, notes = short(-5)
     assert rows and min(r["date"] for r in rows) >= TODAY.isoformat()
