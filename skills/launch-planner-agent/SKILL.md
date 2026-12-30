@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/launch-planner-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Launch Planner Agent
@@ -193,6 +193,8 @@ paths or secrets.
 - `references/launch-day-run-of-show.md`: the main day hour by hour, with a rota.
 - `references/worked-example.md`: one invented launch, start to finish.
 - `scripts/ladder.py`: builds the dated ladder. Tests: `python3 -I tests/run_all.py`.
+  It does not see a place's rules or price today, or public holidays. Look at each page before the day.
+  A `--skip` name that is not in its list leaves out nothing. A note says so.
 
 Keep this file under 500 lines. Put long detail in `references/` next to it and load it only when a step needs it.
 

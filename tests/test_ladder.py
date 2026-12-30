@@ -154,3 +154,20 @@ def test_main_takes_days_and_refuses_both_or_neither():
         assert "| you |" in md.read_text(encoding="utf-8")
     assert L.main([]) == 2 and L.main(["2027-03-09", "--days", "3"]) == 2 and L.main(["--days", "-1"]) == 2
     assert L.main(["2020-01-01", "--today", "2027-03-01"]) == 2
+
+
+def test_a_skip_name_that_is_no_place_is_said():
+    import datetime
+    import importlib.util
+    import pathlib
+    path = pathlib.Path(__file__).resolve().parents[1] / "skills/launch-planner-agent/scripts/ladder.py"
+    spec = importlib.util.spec_from_file_location("ladder_skip", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    notes = []
+    rows = mod.plan(datetime.date(2027, 3, 9), "devtool", "UTC", ["HN", " hacker  news "], notes=notes)
+    assert len(notes) == 1 and "'HN' is not a place in the list" in notes[0] and "Hacker News" in notes[0], notes
+    assert not any(r["place"] == "Hacker News" for r in rows)
+    notes = []
+    mod.plan(datetime.date(2027, 3, 9), "saas", "UTC", ["DevHunt"], notes=notes)
+    assert notes == []  # a real place that this kind of product does not use anyway

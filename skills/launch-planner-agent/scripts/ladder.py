@@ -22,6 +22,8 @@ the next Tuesday to Thursday if that would be the Hacker News day, so one team i
 December 2026. The others say "check the price on the site".
 Preparation starts 21 days before launch. With fewer days left it is squeezed into them, and the plan says so. No row
 is ever dated before today.
+It does NOT see: a place's rules or price today, or public holidays. A --skip name that is no place in the list is said
+in a note and leaves out nothing.
 Every row is for a person to do on the product's own accounts. Check each site's current rules and any fees first.
 """
 from __future__ import annotations
@@ -129,7 +131,11 @@ def plan(launch: dt.date, kind: str, tz: str, skip: list[str], same_day: bool = 
     if ph == launch and not same_day:  # Hacker News is on the launch day: keep the two apart
         ph = product_hunt_day(launch + dt.timedelta(days=1))
     ph_start = dt.datetime.combine(ph, dt.time(0, 1), ZoneInfo("America/Los_Angeles")).astimezone(zone)
-    skipped = {s.lower() for s in skip}
+    skipped = {" ".join(s.lower().split()) for s in skip}
+    places = {place.lower(): place for _, place, *_ in PLACES}
+    for s in skip:
+        if " ".join(s.lower().split()) not in places:
+            notes.append(f"--skip {s!r} is not a place in the list, so nothing was left out for it. The places are: {', '.join(places.values())}.")
     left = (launch - today).days if today else 10 ** 6
     if left < 0:
         notes.append(f"The launch day was {-left} days ago. Only the rows from today on are listed: use them as the follow-up.")
@@ -201,6 +207,13 @@ def to_markdown(rows: list[dict], launch: dt.date, kind: str, notes: list[str] |
     return "\n".join(out) + "\n"
 
 
+def read_text(path):
+    """The text of a file saved as UTF-8 (with or without a mark, as Excel does) or as UTF-16 with a mark."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+
+
 # Self-setup: project facts from .crew/ (a flag you type wins, then the saved key, then the built-in default).
 CREW_SLUG = "launch-planner-agent"
 CREW_KEYS = {'timezone': ('--tz', None), 'product_kind': ('--kind', None), 'launch_team': ('--team', None), 'launch_budget': ('--budget', None)}
@@ -211,9 +224,11 @@ def _read_crew_keys(path):
     import re as _re
     keys = {}
     try:
-        with open(path, encoding="utf-8") as fh:
-            text = fh.read()
-    except OSError:
+        text = read_text(path)
+    except FileNotFoundError:
+        return keys
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"note: {path} could not be read, so its answers are not used ({e})", file=sys.stderr)
         return keys
     for line in text.splitlines():
         if line.startswith("## "):

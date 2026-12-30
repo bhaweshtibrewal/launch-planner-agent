@@ -2,6 +2,11 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+- Fixed: `--skip HN` left Hacker News in the plan without a word. A name that is not in the list is now said in a note, with the names that are. Extra spaces in a name no longer matter.
+- `SKILL.md` and the README now say what the script does not see.
+
 ## v0.4.0
 
 - `scripts/ladder.py` takes the days left (`--days 14`, even `--days 5`), plans for one person (`--solo`) and leaves out paid places (`--no-budget`). No row lands in the past: a short run-up is squeezed and the plan says so.
