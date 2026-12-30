@@ -1,13 +1,13 @@
 ---
 name: launch-planner-agent
 description: >-
-  Plans a software launch as a dated ladder across your own channels, communities, launch sites, directories and review sites, with each site's rules, timing, draft posts and tracking links. Use it to plan a Product Hunt or Show HN launch, pick launch directories, write launch posts, run the launch day hour by hour or plan the follow-up after a launch spike.
+  Use when you launch on a date and need to know where and when to post, want to choose between Product Hunt and Hacker News, need a Show HN or Reddit story post, want launch day planned hour by hour with who answers where or need a follow-up plan because your launch spiked for a day and then died. Also for listing the directories and review sites you should be on and for launching again after a big new version. Turns the date into a dated ladder of your own channels, communities, launch sites and directories with each place's rules, draft posts and tracking links. Not for the one-liner and claims (use product-marketing-manager-agent) or for filming the launch video (use launch-video-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/launch-planner-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Launch Planner Agent
@@ -171,8 +171,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `launch-planner-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/launch-planner-agent and opens a pull request that adds the
-  text to `skills/launch-planner-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/launch-planner-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
