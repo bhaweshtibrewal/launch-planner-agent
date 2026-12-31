@@ -2,10 +2,11 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.6.0
 
 - New: "Can I afford it?" has a place of its own. The agent runs `cash_days.py` before it answers. Before, it often did the sum by itself.
 - Changed: when the money lasts, the first line says yes, with one date to watch and no list of warnings.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.5.0
 
