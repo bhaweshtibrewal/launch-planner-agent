@@ -2,7 +2,7 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.5.0
 
 - New: `scripts/cash_days.py` shows whether the money lasts until the launch has paid for itself. List the money you have, each payment,
   each income and each answer you wait for. It prints the balance on each day that money moves, the worst day with and without the
@@ -10,6 +10,8 @@ All notable changes to Launch Planner Agent are listed here. Versions follow sem
 - New: it names each payment that goes out before the thing it hangs on, such as goods paid before the test result, with the days between.
 - New: it tries a change before you make it: a payment dropped or moved, or only a part of the hoped money.
 - What is not given is named and never guessed. Two example files are in `examples/`, a run is in the README.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
+- `tools/check_repo.py` is the crew's current copy.
 
 ## v0.4.2
 

@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.2" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/launch-planner-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/launch-planner-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -78,46 +78,6 @@ python3 scripts/ladder.py 2027-03-09 --kind devtool --same-day | grep -E "Hacker
 ```
 
 </details>
-
-## Does the money last?
-
-`cash_days.py` shows the balance on each day that money moves, the worst day and each payment that goes out before you know what
-it hangs on. Give it a table or a few lines. The launch below is invented.
-
-```console
-$ python3 ../skills/launch-planner-agent/scripts/cash_days.py cash-days.txt
-Cash table, Mon 1 Mar 2027 to Mon 31 May 2027: start money 18,500.00, credit line 5,000.00, running cost a month 1,240.00, reserve 1,500.00.
-
-day              what                                        out / in    balance  without hoped
-Fri 5 Mar 2027   Photos                                       -900.00  17,440.00      17,440.00
-Fri 12 Mar 2027  Goods second half                          -9,800.00   7,360.00       7,360.00
-Fri 19 Mar 2027  Ads                                        -2,500.00   4,580.00       4,580.00
-Tue 23 Mar 2027  Safety test result                                 -   4,420.00       4,420.00
-Mon 29 Mar 2027  Old invoice paid                           +1,600.00   5,780.00       5,780.00
-Tue 6 Apr 2027   Goods in the warehouse + Freight and duty  -2,100.00   3,353.33       3,353.33
-Fri 9 Apr 2027   Second order deposit                       -4,500.00  -1,270.67      -1,270.67
-Sun 11 Apr 2027  (running cost only)                                -  -1,353.33      -1,353.33  <- worst day
-Mon 12 Apr 2027  Sales week 1                               +3,200.00   1,805.33      -1,394.67
-Mon 19 Apr 2027  Sales week 2                               +1,900.00   3,416.00      -1,684.00
-Fri 7 May 2027   First four weeks of sales                  +2,600.00   5,280.00      -2,420.00
-Mon 31 May 2027  (running cost only)                                -   4,320.00      -3,380.00  <- worst without hoped
-
-WORST DAY                                   left  with the credit line
-All money as written  Sun 11 Apr 2027  -1,353.33              3,646.67  ON THE CREDIT LINE from 9 Apr 2027
-Without hoped money   Mon 31 May 2027  -3,380.00              1,620.00  ON THE CREDIT LINE from 9 Apr 2027
-
-You pay 9,800.00 for Goods second half on Fri 12 Mar 2027, 11 days before you know: Safety test result (Tue 23 Mar 2027).
-You pay 4,500.00 for Second order deposit on Fri 9 Apr 2027, 28 days before the money is there: First four weeks of sales (Fri 7 May 2027).
-You pay 2,500.00 for Ads on Fri 19 Mar 2027, 18 days before you know: Goods in the warehouse (Tue 6 Apr 2027).
-
-By hand, 11 Apr 2027: 18,500.00 + 1,600.00 in - 19,800.00 out - 1,653.33 running cost of 41 days = -1,353.33.
-Running cost is spread over the days. If a month is paid at once at its start, a day can be up to 1,240.00 lower.
-Nothing is missing in the input.
-It is arithmetic from your list. It cannot know if a sum or a day is true, what is not in the list, interest or the tax you owe.
-```
-
-To try a change: `--move "Goods second half=+14"`, `--drop "Second order deposit"` or `--hoped 50` (half of the hoped money
-comes). Then the plan as written and the changed one stand side by side.
 
 ## Quick install
 
@@ -343,6 +303,46 @@ allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
 
 <details>
 <summary><b>More</b></summary>
+
+## Does the money last?
+
+`cash_days.py` shows the balance on each day that money moves, the worst day and each payment that goes out before you know what
+it hangs on. Give it a table or a few lines. The launch below is invented.
+
+```console
+$ python3 ../skills/launch-planner-agent/scripts/cash_days.py cash-days.txt
+Cash table, Mon 1 Mar 2027 to Mon 31 May 2027: start money 18,500.00, credit line 5,000.00, running cost a month 1,240.00, reserve 1,500.00.
+
+day              what                                        out / in    balance  without hoped
+Fri 5 Mar 2027   Photos                                       -900.00  17,440.00      17,440.00
+Fri 12 Mar 2027  Goods second half                          -9,800.00   7,360.00       7,360.00
+Fri 19 Mar 2027  Ads                                        -2,500.00   4,580.00       4,580.00
+Tue 23 Mar 2027  Safety test result                                 -   4,420.00       4,420.00
+Mon 29 Mar 2027  Old invoice paid                           +1,600.00   5,780.00       5,780.00
+Tue 6 Apr 2027   Goods in the warehouse + Freight and duty  -2,100.00   3,353.33       3,353.33
+Fri 9 Apr 2027   Second order deposit                       -4,500.00  -1,270.67      -1,270.67
+Sun 11 Apr 2027  (running cost only)                                -  -1,353.33      -1,353.33  <- worst day
+Mon 12 Apr 2027  Sales week 1                               +3,200.00   1,805.33      -1,394.67
+Mon 19 Apr 2027  Sales week 2                               +1,900.00   3,416.00      -1,684.00
+Fri 7 May 2027   First four weeks of sales                  +2,600.00   5,280.00      -2,420.00
+Mon 31 May 2027  (running cost only)                                -   4,320.00      -3,380.00  <- worst without hoped
+
+WORST DAY                                   left  with the credit line
+All money as written  Sun 11 Apr 2027  -1,353.33              3,646.67  ON THE CREDIT LINE from 9 Apr 2027
+Without hoped money   Mon 31 May 2027  -3,380.00              1,620.00  ON THE CREDIT LINE from 9 Apr 2027
+
+You pay 9,800.00 for Goods second half on Fri 12 Mar 2027, 11 days before you know: Safety test result (Tue 23 Mar 2027).
+You pay 4,500.00 for Second order deposit on Fri 9 Apr 2027, 28 days before the money is there: First four weeks of sales (Fri 7 May 2027).
+You pay 2,500.00 for Ads on Fri 19 Mar 2027, 18 days before you know: Goods in the warehouse (Tue 6 Apr 2027).
+
+By hand, 11 Apr 2027: 18,500.00 + 1,600.00 in - 19,800.00 out - 1,653.33 running cost of 41 days = -1,353.33.
+Running cost is spread over the days. If a month is paid at once at its start, a day can be up to 1,240.00 lower.
+Nothing is missing in the input.
+It is arithmetic from your list. It cannot know if a sum or a day is true, what is not in the list, interest or the tax you owe.
+```
+
+To try a change: `--move "Goods second half=+14"`, `--drop "Second order deposit"` or `--hoped 50` (half of the hoped money
+comes). Then the plan as written and the changed one stand side by side.
 
 ## What the scripts do not see
 
