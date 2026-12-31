@@ -5,13 +5,13 @@
   <img src="assets/header-light.png" alt="Launch Planner Agent: Plan a launch where Hacker News and Product Hunt never land on the same day. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
-# Launch Planner Agent: AI agent skill for Claude, ChatGPT and Gemini
+# Launch Planner: where to launch, when and what to say
+
+AI agent skill for Claude, ChatGPT and Gemini. Works in Claude Code, Codex, Cursor and GitHub Copilot too.
 
 <h3>Plan a launch where Hacker News and Product Hunt never land on the same day.</h3>
 
-Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
-
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/launch-planner-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/launch-planner-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -353,6 +353,17 @@ A `--skip` name that is not in its list leaves out nothing. A note says so.
 currency and spreads the running cost over the days.
 
 </details>
+
+## Make this agent better
+
+Did it get something wrong? You can help from your browser. No terminal and no setup.
+
+- **Tell us what went wrong:** [open the form](https://github.com/bhaweshtibrewal/launch-planner-agent/issues/new?template=agent-got-it-wrong.yml&agent=Launch%20Planner%20Agent). It asks three things: what you asked, what came back and what you expected.
+- **Fix the words yourself:** [open this agent's text](https://github.com/bhaweshtibrewal/launch-planner-agent/edit/main/skills/launch-planner-agent/SKILL.md), change it and press the green button. GitHub makes
+  your own copy and the pull request.
+- **Suggest an agent we do not have:** [open the form](https://github.com/bhaweshtibrewal/ai-agents/issues/new?template=request-an-agent.yml).
+
+Every report gets an answer or a fix within 15 days. [How it works, in one page](https://github.com/bhaweshtibrewal/ai-agents/blob/main/CONTRIBUTING.md).
 
 ## About the maker
 

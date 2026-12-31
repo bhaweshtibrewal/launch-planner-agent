@@ -2,6 +2,11 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.1
+
+- The page has a new title: "Launch Planner: where to launch, when and what to say". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+
 ## v0.6.0
 
 - New: "Can I afford it?" has a place of its own. The agent runs `cash_days.py` before it answers. Before, it often did the sum by itself.
