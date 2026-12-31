@@ -2,6 +2,11 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- New: "Can I afford it?" has a place of its own. The agent runs `cash_days.py` before it answers. Before, it often did the sum by itself.
+- Changed: when the money lasts, the first line says yes, with one date to watch and no list of warnings.
+
 ## v0.5.0
 
 - New: `scripts/cash_days.py` shows whether the money lasts until the launch has paid for itself. List the money you have, each payment,

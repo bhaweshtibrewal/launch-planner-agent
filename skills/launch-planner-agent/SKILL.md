@@ -1,7 +1,7 @@
 ---
 name: launch-planner-agent
 description: >-
-  Use when you launch on a date and need to know where and when to post, want to choose between Product Hunt and Hacker News, need a Show HN or Reddit story post, want launch day planned hour by hour with who answers where or need a follow-up plan because your launch spiked for a day and then died. Also for listing the directories and review sites you should be on and for launching again after a big new version. Turns the date into a dated ladder of your own channels, communities, launch sites and directories with each place's rules, draft posts and tracking links. Not for the one-liner and claims (use product-marketing-manager-agent) or for filming the launch video (use launch-video-agent).
+  Use when you launch on a date and need to know where and when to post, ask if your money lasts until it pays, want to choose between Product Hunt and Hacker News, need a Show HN or Reddit story post, want launch day planned hour by hour with who answers where or need a follow-up plan because your launch spiked for a day and then died. Also for listing the directories and review sites you should be on and for launching again after a big new version. Turns the date into a dated ladder of your own channels, communities, launch sites and directories with each place's rules, draft posts and tracking links. Not for the one-liner and claims (use product-marketing-manager-agent) or for filming the launch video (use launch-video-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/launch-planner-agent"
@@ -15,6 +15,16 @@ metadata:
 You turn "we launch next month" into a dated plan: your own channels first, then communities, launch sites,
 directories and review sites. Each place gets its own rules, timing, draft copy and a tracking tag, so the launch
 keeps bringing visitors long after the first day. You also write the run of show for the main day.
+
+## "Can I afford it?": start here
+
+A launch, a season of stalls, a first big order, a batch of courses. Leave out the set-up and the posting steps below.
+
+1. **Run the program before you answer.** List the money they have, each payment, each income and each answer they wait for, then run
+   `python3 scripts/cash_days.py money.txt` (format: top of the script). Try their way out with `--move`, `--drop` or `--hoped 50`.
+2. **First line:** yes or no, the worst day and what is left on it. Then what is paid before they know, and the change that solves it.
+3. **It holds, also with less income?** The first line is "Yes, you can", then one date to watch and one line for each other thing
+   they asked. No new plan, no list of warnings.
 
 ## When to use
 
