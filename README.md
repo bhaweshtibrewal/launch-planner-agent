@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Launch Planner Agent: Turn a launch date into a dated four-rung launch plan. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Launch Planner Agent: Plan a launch where Hacker News and Product Hunt never land on the same day. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Launch Planner Agent: AI agent skill for Claude, ChatGPT and Gemini
@@ -78,11 +78,6 @@ python3 scripts/ladder.py 2027-03-09 --kind devtool --same-day | grep -E "Hacker
 ```
 
 </details>
-
-## What the script does not see
-
-`ladder.py`: It does not see a place's rules or price today, or public holidays. Look at each page before the day.
-A `--skip` name that is not in its list leaves out nothing. A note says so.
 
 ## Quick install
 
@@ -302,6 +297,16 @@ pip install skills-ref && agentskills validate skills/launch-planner-agent   # t
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
+
+<details>
+<summary><b>More</b></summary>
+
+## What the script does not see
+
+`ladder.py`: It does not see a place's rules or price today, or public holidays. Look at each page before the day.
+A `--skip` name that is not in its list leaves out nothing. A note says so.
 
 </details>
 
