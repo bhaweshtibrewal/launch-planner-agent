@@ -2,6 +2,12 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.2
+
+Fixes to `ladder.py`.
+
+- Fixed: `--csv` and `--md` wrote over a file with that name without a word, so a second run wiped the status people had filled in. It now stops and asks for a new name. If a script of yours writes the plan to the same name each time, change that.
+
 ## v0.4.1
 
 - Fixed: `--skip HN` left Hacker News in the plan without a word. A name that is not in the list is now said in a note, with the names that are. Extra spaces in a name no longer matter.

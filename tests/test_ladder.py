@@ -150,8 +150,8 @@ def test_main_takes_days_and_refuses_both_or_neither():
         assert "launch day 2027-03-15" in text and "| Cost | Owner |" in text and "squeezed" in text
         crew = pathlib.Path(tmp) / "launch-planner-agent.md"
         crew.write_text("launch_team: team\n", encoding="utf-8")
-        assert L.main(["--days", "14", "--solo", "--today", "2027-03-01", "--md", str(md), "--profile", str(pathlib.Path(tmp) / "profile.md")]) == 0
-        assert "| you |" in md.read_text(encoding="utf-8")
+        assert L.main(["--days", "14", "--solo", "--today", "2027-03-01", "--md", str(md.with_name("plan-2.md")), "--profile", str(pathlib.Path(tmp) / "profile.md")]) == 0
+        assert "| you |" in md.with_name("plan-2.md").read_text(encoding="utf-8")
     assert L.main([]) == 2 and L.main(["2027-03-09", "--days", "3"]) == 2 and L.main(["--days", "-1"]) == 2
     assert L.main(["2020-01-01", "--today", "2027-03-01"]) == 2
 
@@ -171,3 +171,13 @@ def test_a_skip_name_that_is_no_place_is_said():
     notes = []
     mod.plan(datetime.date(2027, 3, 9), "saas", "UTC", ["DevHunt"], notes=notes)
     assert notes == []  # a real place that this kind of product does not use anyway
+
+
+def test_a_plan_people_marked_is_never_written_over():
+    with tempfile.TemporaryDirectory() as tmp:
+        for flag, other in (("--csv", "--md"), ("--md", "--csv")):
+            mine, new = pathlib.Path(tmp) / "mine", pathlib.Path(tmp) / "new"
+            mine.write_text("my edited plan")
+            assert L.main(["--days", "14", "--today", "2027-03-01", flag, str(mine), other, str(new)]) == 2
+            assert mine.read_text() == "my edited plan" and not new.exists()
+        assert L.main(["--days", "14", "--today", "2027-03-01", "--csv", str(new), "--md", str(new)]) == 2 and not new.exists()

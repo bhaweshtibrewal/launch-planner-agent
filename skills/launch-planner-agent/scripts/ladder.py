@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import os
 import sys
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -279,8 +280,8 @@ def main(argv=None) -> int:
     ap.add_argument("--tz", default="UTC", help="your time zone, for example Asia/Kolkata (default UTC)")
     ap.add_argument("--skip", action="append", default=[], help="a place to leave out (repeatable)")
     ap.add_argument("--same-day", action="store_true", help="allow Hacker News and Product Hunt on the same day")
-    ap.add_argument("--md", help="write the plan as Markdown here")
-    ap.add_argument("--csv", help="write the plan as CSV here (import into any sheet)")
+    ap.add_argument("--md", help="write the plan as Markdown here (a new file, never over one that exists)")
+    ap.add_argument("--csv", help="write the plan as CSV here, a new file (import into any sheet)")
     a = ap.parse_args(argv)
     try:
         today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(ZoneInfo(a.tz)).date()
@@ -297,6 +298,10 @@ def main(argv=None) -> int:
     except Exception as err:
         print(f"bad input: {err}", file=sys.stderr)
         return 2
+    for path in filter(None, (a.md, a.csv)):
+        if os.path.lexists(path) or a.md == a.csv:
+            print(f"{path} exists or is named twice. Give a new name: people mark their progress in the plan", file=sys.stderr)
+            return 2
     notes: list[str] = []
     rows = plan(launch, a.kind, a.tz, a.skip, a.same_day, today, a.team == "solo", a.budget == "none", notes)
     if not rows:
@@ -306,10 +311,10 @@ def main(argv=None) -> int:
         print("note: " + n, file=sys.stderr)
     text = to_markdown(rows, launch, a.kind, notes)
     if a.md:
-        with open(a.md, "w", encoding="utf-8") as fh:
+        with open(a.md, "x", encoding="utf-8") as fh:
             fh.write(text)
     if a.csv:
-        with open(a.csv, "w", newline="", encoding="utf-8") as fh:
+        with open(a.csv, "x", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
             w.writeheader()
             w.writerows(rows)

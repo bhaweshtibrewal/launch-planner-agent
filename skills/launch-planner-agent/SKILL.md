@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/launch-planner-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.1"
+  version: "0.4.2"
 ---
 
 # Launch Planner Agent
@@ -97,7 +97,8 @@ Run this before the first task in a project. On every later run, read the files 
 2. **Draft the ladder.** `python3 S/ladder.py <yyyy-mm-dd> --kind <type> --tz <zone> --md plan.md --csv plan.csv`.
    It puts your owned channels first on launch day, Hacker News on launch day and Product Hunt on the next Tuesday to
    Thursday that is not the Hacker News day. It converts the 00:01 Pacific start to the team's zone. Drop places with
-   `--skip`. Use `--same-day` only if two separate people can staff both sites all day.
+   `--skip`. Use `--same-day` only if two separate people can staff both sites all day. It never writes over a plan
+   that exists: give a new name for a second draft.
    - Few days left: `--days 14` or `--days 5` counts from today in place of a date. The 21 days of preparation are
      squeezed into the days left, no row lands in the past and the plan says what was squeezed or left out.
    - One person: `--solo` plans fewer places, one public post a day after launch day and "you" as the owner.
