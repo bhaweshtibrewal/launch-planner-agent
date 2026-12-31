@@ -60,7 +60,7 @@ It says which sites it skipped and why, so a thin list is a choice and not a gap
 4. Writes the launch day run of show hour by hour, with a rota of who answers where.
 5. Lists the launch kit, the relaunch rules and the readout that decides what worked.
 
-The script uses only the Python standard library. On Windows, install the optional `tzdata` package for time zones. It plans and never posts. Run the tests with `python3 -I tests/run_all.py`.
+The scripts use only the Python standard library. On Windows, install the optional `tzdata` package for time zones. They plan and never post or pay. Run the tests with `python3 -I tests/run_all.py`.
 
 </details>
 
@@ -78,6 +78,46 @@ python3 scripts/ladder.py 2027-03-09 --kind devtool --same-day | grep -E "Hacker
 ```
 
 </details>
+
+## Does the money last?
+
+`cash_days.py` shows the balance on each day that money moves, the worst day and each payment that goes out before you know what
+it hangs on. Give it a table or a few lines. The launch below is invented.
+
+```console
+$ python3 ../skills/launch-planner-agent/scripts/cash_days.py cash-days.txt
+Cash table, Mon 1 Mar 2027 to Mon 31 May 2027: start money 18,500.00, credit line 5,000.00, running cost a month 1,240.00, reserve 1,500.00.
+
+day              what                                        out / in    balance  without hoped
+Fri 5 Mar 2027   Photos                                       -900.00  17,440.00      17,440.00
+Fri 12 Mar 2027  Goods second half                          -9,800.00   7,360.00       7,360.00
+Fri 19 Mar 2027  Ads                                        -2,500.00   4,580.00       4,580.00
+Tue 23 Mar 2027  Safety test result                                 -   4,420.00       4,420.00
+Mon 29 Mar 2027  Old invoice paid                           +1,600.00   5,780.00       5,780.00
+Tue 6 Apr 2027   Goods in the warehouse + Freight and duty  -2,100.00   3,353.33       3,353.33
+Fri 9 Apr 2027   Second order deposit                       -4,500.00  -1,270.67      -1,270.67
+Sun 11 Apr 2027  (running cost only)                                -  -1,353.33      -1,353.33  <- worst day
+Mon 12 Apr 2027  Sales week 1                               +3,200.00   1,805.33      -1,394.67
+Mon 19 Apr 2027  Sales week 2                               +1,900.00   3,416.00      -1,684.00
+Fri 7 May 2027   First four weeks of sales                  +2,600.00   5,280.00      -2,420.00
+Mon 31 May 2027  (running cost only)                                -   4,320.00      -3,380.00  <- worst without hoped
+
+WORST DAY                                   left  with the credit line
+All money as written  Sun 11 Apr 2027  -1,353.33              3,646.67  ON THE CREDIT LINE from 9 Apr 2027
+Without hoped money   Mon 31 May 2027  -3,380.00              1,620.00  ON THE CREDIT LINE from 9 Apr 2027
+
+You pay 9,800.00 for Goods second half on Fri 12 Mar 2027, 11 days before you know: Safety test result (Tue 23 Mar 2027).
+You pay 4,500.00 for Second order deposit on Fri 9 Apr 2027, 28 days before the money is there: First four weeks of sales (Fri 7 May 2027).
+You pay 2,500.00 for Ads on Fri 19 Mar 2027, 18 days before you know: Goods in the warehouse (Tue 6 Apr 2027).
+
+By hand, 11 Apr 2027: 18,500.00 + 1,600.00 in - 19,800.00 out - 1,653.33 running cost of 41 days = -1,353.33.
+Running cost is spread over the days. If a month is paid at once at its start, a day can be up to 1,240.00 lower.
+Nothing is missing in the input.
+It is arithmetic from your list. It cannot know if a sum or a day is true, what is not in the list, interest or the tax you owe.
+```
+
+To try a change: `--move "Goods second half=+14"`, `--drop "Second order deposit"` or `--hoped 50` (half of the hoped money
+comes). Then the plan as written and the changed one stand side by side.
 
 ## Quick install
 
@@ -115,10 +155,10 @@ variable names.
 
 ## How it works
 
-1. The skill is one folder: `skills/launch-planner-agent/SKILL.md` plus 5 reference files and one script that load only when a step needs them.
+1. The skill is one folder: `skills/launch-planner-agent/SKILL.md` plus 5 reference files and two scripts that load only when a step needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The script runs locally with the Python standard library. No account and no background process.
+4. The scripts run locally with the Python standard library. No account and no background process.
 
 </details>
 
@@ -274,6 +314,7 @@ Installer commands change between versions. If one fails, check it against your 
 ```text
 skills/launch-planner-agent/SKILL.md          the workflow (Agent Skills format)
 skills/launch-planner-agent/scripts/ladder.py builds the dated ladder
+skills/launch-planner-agent/scripts/cash_days.py shows the balance by day and the worst day
 skills/launch-planner-agent/references/       rungs, platform playbook, launch kit, run of show, worked example
 tests/                            offline tests: python3 -I tests/run_all.py
 AGENTS.md                         the same workflow for other agents
@@ -303,10 +344,13 @@ allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
 <details>
 <summary><b>More</b></summary>
 
-## What the script does not see
+## What the scripts do not see
 
 `ladder.py`: It does not see a place's rules or price today, or public holidays. Look at each page before the day.
 A `--skip` name that is not in its list leaves out nothing. A note says so.
+
+`cash_days.py`: It does not know whether a sum or a day is true, what is not in the list, interest or the tax you owe. It takes one
+currency and spreads the running cost over the days.
 
 </details>
 

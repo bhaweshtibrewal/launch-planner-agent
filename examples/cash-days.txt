@@ -1,0 +1,19 @@
+# An invented launch: a folding stool, sold in an own web shop.
+start: 2027-03-01
+start money: 18500
+credit line: 5000
+running cost: 1240          # rent, phone, helper
+reserve: 1500
+until: 2027-05-31
+
+2027-03-05, Photos, -900, sure
+2027-03-12, Goods second half, -9800, sure, after: Safety test result
+2027-03-23, Safety test result, event
+2027-03-19, Ads, -2500, sure, after: Goods in the warehouse
+2027-04-06, Goods in the warehouse, event, after: Safety test result
+2027-04-06, Freight and duty, -2100, sure
+2027-04-09, Second order deposit, -4500, after: First four weeks of sales
+2027-03-29, Old invoice paid, +1600, sure
+2027-04-12, Sales week 1, +3200, hoped
+2027-04-19, Sales week 2, +1900, hoped
+2027-05-07, First four weeks of sales, +2600, hoped

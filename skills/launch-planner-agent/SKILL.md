@@ -91,7 +91,7 @@ Run this before the first task in a project. On every later run, read the files 
 
 ## Workflow
 
-`S` below is this skill's `scripts/` folder. The script uses only the Python standard library.
+`S` below is this skill's `scripts/` folder. The scripts use only the Python standard library.
 
 1. **Intake.** Collect the inputs above. Get the one-liner and claims from the product marketer if they are not fixed.
 2. **Draft the ladder.** `python3 S/ladder.py <yyyy-mm-dd> --kind <type> --tz <zone> --md plan.md --csv plan.csv`.
@@ -111,6 +111,7 @@ Run this before the first task in a project. On every later run, read the files 
    `references/platform-playbook.md`: the email to existing users, Show HN title and first comment, the Reddit story
    with one question, the Product Hunt tagline and maker comment, the directory one-liner.
 5. **Prepare the kit.** One-liner, story, demo, screenshots, FAQ and who answers when.
+   - Money goes out before the launch: list what they have, each payment, income and awaited answer (format: top of the script), leave out what they do not know and run `python3 S/cash_days.py money.txt [--drop "NAME"] [--move "NAME=+14"] [--hoped 50]`. The plan names the worst day and each payment made before its answer is known.
 6. **Run of show.** Write the main day hour by hour with a rota from `references/launch-day-run-of-show.md`.
 7. **Plan measurement.** Every public link carries its tracking tag. Agree on the readout date and the metric that
    decides what worked (activated users, not visits).
@@ -193,6 +194,7 @@ paths or secrets.
 - `references/launch-kit.md`: the kit, copy templates and measurement.
 - `references/launch-day-run-of-show.md`: the main day hour by hour, with a rota.
 - `references/worked-example.md`: one invented launch, start to finish.
+- `scripts/cash_days.py`: the balance on each day that money moves, the worst day and what is paid too early.
 - `scripts/ladder.py`: builds the dated ladder. Tests: `python3 -I tests/run_all.py`.
   It does not see a place's rules or price today, or public holidays. Look at each page before the day.
   A `--skip` name that is not in its list leaves out nothing. A note says so.

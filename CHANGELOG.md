@@ -2,6 +2,15 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- New: `scripts/cash_days.py` shows whether the money lasts until the launch has paid for itself. List the money you have, each payment,
+  each income and each answer you wait for. It prints the balance on each day that money moves, the worst day with and without the
+  credit line and the same without the money you only hope for.
+- New: it names each payment that goes out before the thing it hangs on, such as goods paid before the test result, with the days between.
+- New: it tries a change before you make it: a payment dropped or moved, or only a part of the hoped money.
+- What is not given is named and never guessed. Two example files are in `examples/`, a run is in the README.
+
 ## v0.4.2
 
 Fixes to `ladder.py`.

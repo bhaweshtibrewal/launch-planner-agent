@@ -25,6 +25,7 @@ Licence: Apache-2.0. Version: 0.4.2. The skill file is the source of truth for t
 - [rungs.md](https://github.com/bhaweshtibrewal/launch-planner-agent/blob/main/skills/launch-planner-agent/references/rungs.md): reference the skill loads on demand
 - [worked-example.md](https://github.com/bhaweshtibrewal/launch-planner-agent/blob/main/skills/launch-planner-agent/references/worked-example.md): reference the skill loads on demand
 - [ladder.py](https://github.com/bhaweshtibrewal/launch-planner-agent/blob/main/skills/launch-planner-agent/scripts/ladder.py): standard-library script the workflow runs
+- [cash_days.py](https://github.com/bhaweshtibrewal/launch-planner-agent/blob/main/skills/launch-planner-agent/scripts/cash_days.py): standard-library script for the balance on each day and the worst day
 
 ## Install
 
