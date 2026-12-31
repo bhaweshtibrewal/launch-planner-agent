@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does the money last until the launch has paid for itself? The balance on each day that money moves, and the worst day.
+"""Does the money last until the launch has paid for itself? The balance on each day that money moves and the worst day.
 
     python3 cash_days.py money.txt [what if]
 
@@ -16,8 +16,8 @@ Input: one or more files. The start once, then one line for each payment, each i
     2027-03-23, Safety test result, event
     2027-04-12, Sales week 1, +3200, hoped
 
-day, name, sum (- goes out, + comes in, "event" when no money moves), sure or hoped, and what it hangs on ("after: NAME",
-more than one: "after: NAME + NAME"). As a table: day,what,out,in,sure or hoped,after. Use ; between the parts when a name
+day, name, sum (- goes out, + comes in, "event" when no money moves), sure or hoped. Then what it hangs on: "after: NAME",
+or "after: NAME + NAME". As a table: day,what,out,in,sure or hoped,after. Use ; between the parts when a name
 holds a comma. A cost you pay at once on one day, such as rent on the 1st, may stand as a line of its own: then leave it out
 of the running cost. Leave out or write ? for what you do not know: it is named and never guessed. Money in without the word
 "sure" counts as hoped.
