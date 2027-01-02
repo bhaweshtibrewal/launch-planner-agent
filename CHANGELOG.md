@@ -2,6 +2,17 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.3
+
+Run your plan again when it has a yearly cost, a name with a # in it or a day without a year: these could give a wrong balance.
+
+- Fixed: `cash_days.py` took "15000/yr" as the cost of one month and "-2 mio" as 2.00. Such a short word behind a sum is now refused with the line.
+- Fixed: a name such as "Invoice # 12" cut the line there, so its sum was missing from the balance.
+- Fixed: "2 October" in a plan that starts in March was taken from the year before and left out. It is now the next one, with a line that says so.
+- Fixed: a very long cell could hold `cash_days.py` up for a minute.
+- Fixed: `ladder.py` moved Product Hunt one day later to keep it apart from Hacker News, also in a plan without Hacker News.
+- Fixed: `ladder.py` stopped with a crash when the folder for the plan is not there. It now says so and prints the plan.
+
 ## v0.6.2
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

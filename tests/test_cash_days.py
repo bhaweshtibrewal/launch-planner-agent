@@ -373,3 +373,37 @@ def test_examples_and_the_run_in_the_readme():
     for f in ("cash-days.csv", "cash-days.txt"):
         r = subprocess.run([sys.executable, "-I", "-B", str(P), str(ROOT / "examples" / f)], capture_output=True, text=True)
         assert r.returncode == 0 and "WORST DAY" in r.stdout, r.stdout + r.stderr
+
+
+def test_a_short_word_for_thousands_or_for_a_week_is_no_currency():
+    for bad in ("-2 mio", "-3 cr", "-5 lac", "-18 tsd", "-2bn", "-900/mo", "-900/wk", "-900 pw", "-5 L"):
+        refused(PLAN.replace("-6000", bad), "line 6", "plain sum")
+    for bad in ("15000/yr", "15000 pa", "15000 p.a.", "300 pw", "300/wk"):
+        refused(PLAN.replace("3100", bad), "running cost")
+    for good in ("3100/mo", "3100 pm", "3100 p.m.", "3100 / month", "EUR 3100 a month"):
+        assert run(text=PLAN.replace("3100", good)) == run(), good
+    for good in ("-6000 kr", "-6000 CHF", "-L 6000", "-B/.6000"):
+        assert "-6,000.00" in run(text=PLAN.replace("-6000", good)), good
+
+
+def test_a_number_sign_in_a_name_does_not_cut_off_the_sum():
+    for name in ("Invoice # 12", "Order #  4471"):
+        for text in (PLAN + f"2027-03-20, {name}, -900, sure\n", PLAN + f"March 20, 2027, {name}, -900\n", PLAN + f"2027-03-20; {name}; -900\n"):
+            out = run(text=text)
+            assert "-900.00" in row(out, "Sat 20 Mar 2027") and "sum of" not in out, out
+    table = "start: 2027-03-01\nmoney: 5000\nday,what,out,in\n"
+    for line in ("2027-03-20,Invoice # 12,900,", '2027-03-20,"Invoice # 12",900,', "2027-03-20,Invoice,900, # paid, by card"):
+        assert "4,100.00" in row(run(text=table + line + "\n"), "Sat 20 Mar 2027"), line
+    for note in ("# by card", "# by card, maybe", "# was, -800", "#"):
+        assert run(text=PLAN.replace("after: Test result", "after: Test result " + note)) == run(), note
+    assert run(text=PLAN.replace("10000", "10000 # bank, -3 fees")) == run()
+
+
+def test_a_day_without_a_year_is_not_taken_from_last_year():
+    start, said = D(2027, 3, 1), []
+    assert cd.day_of("2 October", "x", start, said) == D(2027, 10, 2) and "no year" in said[0]
+    assert cd.day_of("20 December", "x", start, []) == D(2026, 12, 20)
+    assert cd.day_of("29 February", "x", start, []) == D(2028, 2, 29)
+    out = run(text=PLAN + "2 October, Tax, -9000, sure\n")
+    assert "-9,000.00" in row(out, "Sat 2 Oct 2027") and "Before the start day" not in out, out
+    assert "Thu 15 Apr 2027" in run(text=PLAN + "until: 15 April\n") and "15 Oct 2027" in run(text=PLAN + "until: 15 October\n")

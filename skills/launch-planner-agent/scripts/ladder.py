@@ -129,10 +129,11 @@ def plan(launch: dt.date, kind: str, tz: str, skip: list[str], same_day: bool = 
     zone = ZoneInfo(tz)
     notes = [] if notes is None else notes
     ph = product_hunt_day(launch)
-    if ph == launch and not same_day:  # Hacker News is on the launch day: keep the two apart
+    skipped = {" ".join(s.lower().split()) for s in skip}
+    hacker_news = "hacker news" not in skipped and any(p == "Hacker News" and (k is None or kind in k) for _, p, _, _, _, k in PLACES)
+    if ph == launch and hacker_news and not same_day:  # Hacker News is on the launch day: keep the two apart
         ph = product_hunt_day(launch + dt.timedelta(days=1))
     ph_start = dt.datetime.combine(ph, dt.time(0, 1), ZoneInfo("America/Los_Angeles")).astimezone(zone)
-    skipped = {" ".join(s.lower().split()) for s in skip}
     places = {place.lower(): place for _, place, *_ in PLACES}
     for s in skip:
         if " ".join(s.lower().split()) not in places:
@@ -310,16 +311,21 @@ def main(argv=None) -> int:
     for n in notes:
         print("note: " + n, file=sys.stderr)
     text = to_markdown(rows, launch, a.kind, notes)
-    if a.md:
-        with open(a.md, "x", encoding="utf-8") as fh:
-            fh.write(text)
-    if a.csv:
-        with open(a.csv, "x", newline="", encoding="utf-8") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
-            w.writeheader()
-            w.writerows(rows)
+    code = 0
+    try:
+        if a.md:
+            with open(a.md, "x", encoding="utf-8") as fh:
+                fh.write(text)
+        if a.csv:
+            with open(a.csv, "x", newline="", encoding="utf-8") as fh:
+                w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+                w.writeheader()
+                w.writerows(rows)
+    except OSError as err:
+        print(f"cannot write {err.filename}: {err.strerror}. The plan is printed here only", file=sys.stderr)
+        code = 2
     print(text)
-    return 0
+    return code
 
 
 if __name__ == "__main__":

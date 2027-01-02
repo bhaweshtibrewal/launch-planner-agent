@@ -73,6 +73,10 @@ PLAIN = r"\d+(?:[.,]\d+)*|\d{1,3}(?:[   ']\d{3})+(?:[.,]\d+)?"
 UNITS = {"€": "EUR", "EURO": "EUR", "EUROS": "EUR", "£": "GBP", "POUND": "GBP", "POUNDS": "GBP", "ZŁ": "PLN", "ZL": "PLN", "ZLOTY": "PLN",
          "KČ": "CZK", "R": "ZAR", "RAND": "ZAR", "¥": "JPY", "YEN": "JPY", "₹": "INR", "RS": "INR", "RUPEES": "INR", "DOLLARS": "$", "PESOS": "PESO"}
 
+# Behind a number these say how many or how often. They are no currency, so a sum with one of them is refused.
+NO_UNIT = {"K", "M", "B", "BN", "MN", "MM", "MIO", "MLN", "MIL", "MRD", "TSD", "THS", "TYS", "L", "LAC", "CR", "MO", "MTH", "PM", "P.M",
+           "WK", "PW", "YR", "PA", "P.A", "PY", "QTR", "PQ", "HR", "PH", "PD", "EA"}
+
 
 class InputError(ValueError):
     pass
@@ -138,9 +142,9 @@ def signed(text, where, units):
     t = str(text).strip().replace("−", "-").replace("–", "-")
     if t.lower() in UNKNOWN:
         return None
-    m = re.fullmatch(rf"((?:out|in)\s+)?([^\d%+()\-\s]*)\s*([+-]?)\s*([^\d%+()\-\s]*)\s*({PLAIN})\s*([^\d%+()\-\s]*)", t, re.I)
+    m = len(t) <= 200 and re.fullmatch(rf"((?:out|in)\s+)?([^\d%+()\-\s]*)\s*([+-]?)\s*([^\d%+()\-\s]*)\s*({PLAIN})\s*([^\d%+()\-\s]*)", t, re.I)
     around = [w.upper().strip(".") for w in m.group(2, 4, 6) if w] if m else []
-    if not m or len(around) > 1 or any(w in ("K", "M") or (len(w) > 3 and w not in UNITS) for w in around) or (m.group(1) and m.group(3)):
+    if not m or len(around) > 1 or any(w in ("K", "M") or (len(w) > 3 and w not in UNITS) for w in around) or "/" in m.group(6) or m.group(6).upper().strip(".") in NO_UNIT or (m.group(1) and m.group(3)):
         raise InputError(f'{where}: "{clean(t)}" is not a plain sum of money')
     units.update(UNITS.get(w, w) for w in around)
     word = (m.group(1) or "").strip().lower()
@@ -161,7 +165,7 @@ def amount(text, where, units):
 
 
 def day_of(text, where, start, doubts):
-    """A date, None when it is not known. Without a year: the one that is nearest to the start."""
+    """A date, None when it is not known. Without a year: the next one, or one that is at most three months before the start."""
     t = " ".join(str(text).split())
     if t.lower() in UNKNOWN:
         return None
@@ -197,7 +201,9 @@ def day_of(text, where, start, doubts):
             pass
     if not near:
         raise InputError(f'{where}: there is no such day as "{clean(t)}"')
-    day = min(near, key=lambda x: abs((x - start).days)) if len(near) > 1 else near[0]
+    day = near[0] if len(near) == 1 else next(x for x in near if (x - start).days >= -92)
+    if len(near) > 1 and (day - start).days > 183:
+        doubts.append(f'{where}: "{clean(t)}" has no year, so {day} was used.')
     if said and not DAYS[day.weekday()].startswith(said[:3]):
         doubts.append(f"{where}: {day.day} {calendar.month_name[day.month]} {day.year} is a {DAYS[day.weekday()].capitalize()}, not a {said.capitalize()}. The date was used.")
     return day
@@ -223,7 +229,7 @@ def settings(plan, raw, units):
         text, where = raw[key]
         where += f", {SAY[key]}"
         if key == "running":
-            text = re.sub(r"\s*(?:(?:a|per|each|every)\s+month|/\s*month|monthly)$", "", text, flags=re.I)
+            text = re.sub(r"\s*(?:(?:a|per|each|every)\s+month|/\s*(?:month|mo|mth)|monthly|p\.?m\.?)$", "", text, flags=re.I)
             if re.search(r"week|year|day|annual", text, re.I):
                 raise InputError(f'{where}: "{clean(text)}" must be the cost of a month')
         got = signed("0" if norm(text) in ("none", "no") else text, where, units)
@@ -295,6 +301,31 @@ def table_row(plan, units, head, cells, where, delim):
              re.split(r"\s+\+\s+", got.get("after", "")))
 
 
+def has_sum(text):
+    """True when a part after the first one is a sum with its sign, an event or a question mark."""
+    for cell in re.split(r"[;\t]" if re.search(r"[;\t]", text) else r",\s*", text)[1:]:
+        try:
+            if cell.strip():
+                amount(cell, "", set())
+                return True
+        except InputError:
+            pass
+    return False
+
+
+def no_comment(line, head, delim):
+    """The line without the words behind " # ". In "Invoice # 12, -900" the sign belongs to the name, so the line stays whole."""
+    m = re.search(r"(?:^|\s)#(?:\s|$)", line)
+    if not m:
+        return line
+    front, rest = line[:m.start()], line[m.end():]
+    if head:
+        whole = front.count('"') % 2 or (front.strip() and delim in rest and front.count(delim) < len(head) - 1)
+    else:
+        whole = re.search(r"[,;\t]", front) and has_sum(rest) and not has_sum(front)
+    return line if whole else front
+
+
 def parse(texts):
     """texts: [(file name, text)]. The settings may stand in another file than the lines."""
     plan, raw, units, todo = Plan(), {}, set(), []
@@ -302,7 +333,7 @@ def parse(texts):
         head = delim = None
         for i, line in enumerate(text.splitlines(), 1):
             where = f"{label}, line {i}"
-            line = re.sub(r"(^|\s)#(\s.*)?$", "", line)
+            line = no_comment(line, head, delim)
             bare = line.strip().strip(",;\t ")
             if not bare or bare.startswith("#"):
                 continue

@@ -181,3 +181,22 @@ def test_a_plan_people_marked_is_never_written_over():
             assert L.main(["--days", "14", "--today", "2027-03-01", flag, str(mine), other, str(new)]) == 2
             assert mine.read_text() == "my edited plan" and not new.exists()
         assert L.main(["--days", "14", "--today", "2027-03-01", "--csv", str(new), "--md", str(new)]) == 2 and not new.exists()
+
+
+def test_product_hunt_stays_on_launch_day_when_hacker_news_is_not_in_the_plan():
+    day = dt.date(2027, 3, 9)
+    for kind, skip in (("consumer", []), ("saas", ["Hacker  news"])):
+        rows = L.plan(day, kind, "America/Los_Angeles", skip)
+        assert "Hacker News" not in {r["place"] for r in rows}
+        assert [r["date"] for r in rows if r["place"] == "Product Hunt"] == ["2027-03-09"], (kind, skip)
+
+
+def test_a_folder_that_is_not_there_is_said_in_one_line():
+    import contextlib
+    import io
+    with tempfile.TemporaryDirectory() as tmp:
+        for flag in ("--md", "--csv"):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = L.main(["--days", "30", "--today", "2027-03-01", flag, str(pathlib.Path(tmp) / "no" / "plan")])
+            assert code == 2 and "cannot write" in err.getvalue() and "| Date |" in out.getvalue(), err.getvalue()
