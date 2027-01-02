@@ -2,6 +2,10 @@
 
 All notable changes to Launch Planner Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.4
+
+- Fixed: a saved answer from `.crew/` won over an option that you typed in its short form. Typing the start of an option now counts the same as typing it in full.
+
 ## v0.6.3
 
 Run your plan again when it has a yearly cost, a name with a # in it or a day without a year: these could give a wrong balance.
